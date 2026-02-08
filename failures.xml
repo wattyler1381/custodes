@@ -1,0 +1,39 @@
+<!-- 2 plate files failed to parse -->
+<failed_plate_files>
+
+<!-- Error: not well-formed (invalid token): line 1, column 12 -->
+<plate_file_♡LCTRC>
+<record>
+<alert_token>1759890769173</alert_token>
+<media>media/♡LCTRC/1759890769173.media/preview.png,media/♡LCTRC/1759890769173.media/index.html,</media>
+<vehicle_license>♡ LCTRC</vehicle_license>
+<address>1750 E Edinger Ave, Santa Ana, CA 92705</address>
+<vehicle_make>Volkswagon Tiguan</vehicle_make>
+<month>OCT</month>
+<day>7</day>
+<year>2025</year>
+<comments>Color: Light Grey / Silver
+ Plate Cover: No-Rear-Cover
+ Seen At: Santa Ana Home Depot around 8:30-9:00am and then at Terminal Island around 12:00pm</comments>
+<datestamp>TUE OCT 7 2025 19:33:50 PDT</datestamp>
+</record>
+</plate_file_♡LCTRC>
+
+<!-- Error: not well-formed (invalid token): line 12, column 150 -->
+<plate_file_310634>
+<record>
+<alert_token>1759689782223</alert_token>
+<media>media/310634/1759689782223.media/signal-2025-10-04-105322.jpeg,media/310634/1759689782223.media/signal-2025-10-04-105307.jpeg,media/310634/1759689782223.media/signal-2025-10-04-105259.jpeg,media/310634/1759689782223.media/preview.jpeg,media/310634/1759689782223.media/index.html,media/310634/1759689782223.media/img_6148.jpeg,media/310634/1759689782223.media/img_6147.mov,</media>
+<vehicle_license>310634</vehicle_license>
+<address>3552 W Armitage Ave, Chicago, IL 60647</address>
+<guest>1</guest>
+<vehicle_make>Ford Expedition</vehicle_make>
+<month>OCT</month>
+<day>3</day>
+<year>2025</year>
+<comments>The agent in this vehicle was documented throwing a gas canister on the street at this location and published on block club Chicago <a href=https://blockclubchicago.org/2025/10/03/family-grocery-shoppers-run-as-masked-agent-throws-smoke-bomb-onto-busy-chicago-street/?fbclid=PAVERFWANPmFVleHRuA2FlbQIxMQABp2vobEOcl-Fspw1WVO65ReI-n8h0vkfKZ1VRPZCJXaAYG1ue4hOXxExqOxLr_aem_IgccPxo_zuaUUzpfb4iGyQ>link to source</a>.   The same vehicle was later chased by autonomous bikers from the intersection of Western and Armitage, heading west, then west on Division, through Humboldt Park, then west on Division again until Keeler.</comments>
+<datestamp>SUN OCT 5 2025 11:50:11 PDT</datestamp>
+</record>
+</plate_file_310634>
+
+</failed_plate_files>

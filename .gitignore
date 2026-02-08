@@ -1,0 +1,17 @@
+# Ignore data enerated during runs
+requests
+
+# Environment files (API keys, secrets)
+.env
+.env.*
+
+# Python
+venv/
+.venv/
+*.egg-info/
+__pycache__/
+dist/
+build/
+
+# Claude Code config
+.claude

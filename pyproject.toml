@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68.0", "setuptools-scm>=8.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flock-ice"
+version = "0.1.0"
+description = "WA PRA ALPR request letter generator and ALPR data parsers"
+requires-python = ">=3.11"
+dependencies = [
+    "pyyaml",
+    "jinja2",
+    "pyinputplus",
+    "pysimplevalidate",
+    "defusedxml",
+]
+
+[project.optional-dependencies]
+pdf = [
+    "markdown-pdf",
+    "md2pdf",
+]
+
+[dependency-groups]
+dev = [
+  {include-group = "lint"},
+  {include-group = "test"},
+  {include-group = "tools"},
+]
+lint = [
+  "ruff"
+]
+test = [
+  "pytest"
+]
+tools = [
+  "backoff"
+]
+
+[project.scripts]
+flock-ice = "flock_pra.cli:main"
+flock-ice-stopice = "flock_pra.data_parsers.stopice:main"
+flock-ice-pdx-ice = "flock_pra.data_parsers.pdx_ice_plates:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

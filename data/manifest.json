@@ -1,0 +1,41 @@
+{
+    "national" : {
+        "directory" : "national",
+        "files" : [
+            {
+                "name" : "stopice_feb_2_2026.xml",
+                "format" : "xml",
+                "kind" : "plates",
+                "source" : "stopice",
+                "source_url" : "https://www.stopice.net/platetracker/?data=1#",
+                "date" : "2026-02-02"
+            }
+        ]
+    },
+    "or" : {
+        "directory" : "or",
+        "files" : [
+            {
+                "name" : "ice-license-plates.json",
+                "format" : "json",
+                "kind" : "plates",
+                "source" : "pdx_ice_plates",
+                "source_url" : "https://ipfs.io/ipfs/bafybeign25hjov5cjxt6oei6zp5ei7k4wbkgm4usxhahjkl3wsbi4w7gxu/",
+                "date" : "2026-01-30"
+            }
+        ],
+        "anonymous_requests_allowed" : "unspecified"
+    },
+    "wa" : {
+        "directory" : "wa",
+        "files" : [
+            {
+                "name" : "departments.yaml",
+                "format" : "yaml",
+                "kind" : "departments"
+            }
+            
+        ],
+        "anonymous_requests_allowed" : "true"
+    }
+}
