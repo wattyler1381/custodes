@@ -408,7 +408,10 @@ def _run_populate(args: argparse.Namespace) -> None:
     config.to_yaml(config_path)
 
     action = "Merged" if args.append else "Replaced"
-    print(f"{action} plates in {config_path}: {total} total", f", {added} newly added" if args.append else "")
+    print(
+        f"{action} plates in {config_path}: {total} total",
+        f", {added} newly added" if args.append else "",
+    )
 
 
 def main():

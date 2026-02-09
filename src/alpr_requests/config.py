@@ -14,11 +14,6 @@ from alpr_requests.models import Requester
 # Root of the installed package — used to locate bundled data and templates.
 _PACKAGE_DIR = Path(__file__).resolve().parent
 
-_HEADER_COMMENT = (
-    "# custodes configuration\n"
-    "# Auto-generated; manual edits are okay; re-run 'custodes populate' to update plates.\n\n"
-)
-
 
 @dataclass
 class Defaults:
@@ -81,7 +76,12 @@ class Config:
 
     def to_yaml(self, path: Path) -> None:
         """Write the config to *path* in a human-friendly YAML format."""
-        lines: list[str] = [_HEADER_COMMENT]
+        lines: list[str] = [
+            (
+                "# custodes configuration\n"
+                "# Auto-generated; manual edits are okay; re-run 'custodes populate' to update plates.\n\n"
+            )
+        ]
 
         # requester block
         r = self.requester

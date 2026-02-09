@@ -13,8 +13,6 @@ dependencies = [
     "pyinputplus",
     "pysimplevalidate",
     "defusedxml",
-    "requests",
-    "usaddress",
     "bs4",
 ]
 

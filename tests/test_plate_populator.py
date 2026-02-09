@@ -37,7 +37,9 @@ class FakeSource(DataSource):
 
     source_name = "fake"
 
-    def __init__(self, plates: list[str] | None = None, filtered: list[str] | None = None):
+    def __init__(
+        self, plates: list[str] | None = None, filtered: list[str] | None = None
+    ):
         self._plates = plates or []
         self._filtered = filtered or []
 

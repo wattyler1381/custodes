@@ -34,9 +34,7 @@ class Renderer:
         try:
             self._load_template()
         except Exception as e:
-            raise type(e)(
-                f"Error loading template file '{template_path}': {e}"
-            ) from e
+            raise type(e)(f"Error loading template file '{template_path}': {e}") from e
 
     @property
     def current_date(self) -> str:
