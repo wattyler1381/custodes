@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterator
 
-from flock_pra.data_parsers.cleanup import strip_pseudo_tags
+from alpr_requests.data_parsers.cleanup import strip_pseudo_tags
 
 
 _LOGGER = logging.getLogger(__name__)
@@ -200,29 +200,41 @@ def _print_record(r: dict, verbose: bool) -> None:
         print(r["plate"])
 
 
+def _filter_records_by_state(
+    records: list[dict], fields: list[str], state: str
+) -> list[dict]:
+    """Filter records whose *fields* match *state* via address parsing."""
+    from alpr_requests.address_parser import matches_state
+
+    results = []
+    for r in records:
+        for f in fields:
+            if matches_state(r.get(f, ""), state):
+                results.append(r)
+                break
+    return results
+
+
 def filter_plates_by_state(
     xml_content: str,
     state_code: str,
     failures_file: Path | None = None,
 ) -> list[str]:
-    """Filter STOPICE XML data by state and return a sorted, deduplicated plate list.
+    """Filter StopICE XML data by state and return a sorted, deduplicated plate list.
 
     This is the programmatic entry point used by the plate populator.
     """
-    from flock_pra.state_patterns import get_state_pattern
-
-    regex = get_state_pattern(state_code)
     result = parse_plate_records(xml_content, failures_file)
     all_records = result.clean + result.cleaned_up
 
     # Match against both address and comments fields
-    matches = _filter_records_multi(all_records, ["address", "comments"], regex)
+    matches = _filter_records_by_state(all_records, ["address", "comments"], state_code)
     plates = _deduplicate(matches)
     return sorted(plates.keys())
 
 
 def main():
-    from flock_pra.state_patterns import get_state_pattern, get_available_states
+    from alpr_requests.address_parser import get_available_states
 
     parser = argparse.ArgumentParser(
         description="Filter license plate records by field regex"
@@ -241,7 +253,7 @@ def main():
         "-s",
         "--state",
         default=None,
-        help=f"Filter by state code (available: {', '.join(get_available_states())})",
+        help="Filter by US state code (e.g. WA, OR, CA, NY)",
     )
     parser.add_argument(
         "--match-comments",
@@ -282,9 +294,15 @@ def main():
     if not args.pattern and not args.state:
         parser.error("at least one of --pattern or --state is required")
 
-    # --state implies --ignore-case and --match-comments
+    # Validate state code when provided
+    if args.state and args.state.upper() not in get_available_states():
+        parser.error(
+            f"unknown state code '{args.state}'; "
+            f"use a two-letter US state abbreviation (e.g. WA, OR, CA)"
+        )
+
+    # --state implies --match-comments
     if args.state:
-        args.ignore_case = True
         args.match_comments = True
 
     failures = Path(args.failures)
@@ -294,14 +312,6 @@ def main():
         init_logger(args.log_level.upper())
 
     xml_content = args.file.read_text()
-
-    # Resolve the regex — either from --state or --pattern
-    if args.state:
-        regex = get_state_pattern(args.state)
-    else:
-        flags = re.IGNORECASE if args.ignore_case else 0
-        regex = re.compile(args.pattern, flags)
-
     result = parse_plate_records(xml_content, failures)
 
     # Determine which fields to search
@@ -311,12 +321,19 @@ def main():
 
     all_records = result.clean + result.cleaned_up
 
-    if len(fields) > 1:
-        all_matches = _filter_records_multi(all_records, fields, regex)
+    if args.state:
+        # Use multi-strategy address parser for state filtering
+        all_matches = _filter_records_by_state(all_records, fields, args.state)
     else:
-        clean_matches = _filter_records(result.clean, args.field, regex)
-        cleaned_up_matches = _filter_records(result.cleaned_up, args.field, regex)
-        all_matches = clean_matches + cleaned_up_matches
+        # Use custom regex for --pattern
+        flags = re.IGNORECASE if args.ignore_case else 0
+        regex = re.compile(args.pattern, flags)
+        if len(fields) > 1:
+            all_matches = _filter_records_multi(all_records, fields, regex)
+        else:
+            clean_matches = _filter_records(result.clean, args.field, regex)
+            cleaned_up_matches = _filter_records(result.cleaned_up, args.field, regex)
+            all_matches = clean_matches + cleaned_up_matches
 
     if args.format in ("yaml", "report"):
         plates = _deduplicate(all_matches)

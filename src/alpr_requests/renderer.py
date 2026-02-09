@@ -5,10 +5,10 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
 
-from flock_pra.config import Config
-from flock_pra.converters import Converter, new_converter
-from flock_pra.models import Department
-from flock_pra.utils import slugify
+from alpr_requests.config import Config
+from alpr_requests.converters import Converter, new_converter
+from alpr_requests.models import Department
+from alpr_requests.utils import slugify
 
 
 class Renderer:
@@ -34,8 +34,8 @@ class Renderer:
         try:
             self._load_template()
         except Exception as e:
-            raise Exception(
-                f"Error loading template file '{template_path}': {e}", exc_info=True
+            raise type(e)(
+                f"Error loading template file '{template_path}': {e}"
             ) from e
 
     @property
@@ -179,5 +179,5 @@ class Renderer:
                     print(
                         f"\nWARNING: Configured requester is anonymous, but current data (see {manifest}) indicates that anonymous requests are not allowed in {self.state}. Be aware that your request may be rejected; consider finding a third party such as a journalist to submit on your behalf."
                     )
-        except:
+        except:  # noqa E722
             pass

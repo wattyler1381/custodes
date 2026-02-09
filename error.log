@@ -1,4 +1,0 @@
-FileNotFoundError: No template found for state 'KY' (looked for ky-pra.md.j2) and no templates starting with 'K'.
-Available templates in templates/: wa-pra.md.j2
-Use --template to specify a path directly.
-<traceback object at 0x106777040>

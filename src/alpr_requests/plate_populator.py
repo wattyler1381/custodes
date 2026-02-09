@@ -50,14 +50,14 @@ class StopiceSource(DataSource):
     source_name = "stopice"
 
     def parse(self, file_path: Path) -> list[str]:
-        from flock_pra.data_parsers.stopice import parse_plate_records
+        from alpr_requests.data_parsers.stopice import parse_plate_records
 
         result = parse_plate_records(file_path.read_text())
         plates = {r["plate"] for r in result.clean + result.cleaned_up}
         return sorted(plates)
 
     def parse_filtered(self, file_path: Path, state: str) -> list[str]:
-        from flock_pra.data_parsers.stopice import filter_plates_by_state
+        from alpr_requests.data_parsers.stopice import filter_plates_by_state
 
         return filter_plates_by_state(file_path.read_text(), state)
 
@@ -67,12 +67,12 @@ class PdxIcePlatesSource(DataSource):
     source_name = "pdx_ice_plates"
 
     def parse(self, file_path: Path) -> list[str]:
-        from flock_pra.data_parsers.pdx_ice_plates import parse_plates
+        from alpr_requests.data_parsers.pdx_ice_plates import parse_plates
 
         return sorted(parse_plates(file_path.read_text()).keys())
 
     def parse_filtered(self, file_path: Path, state: str) -> list[str]:
-        from flock_pra.data_parsers.pdx_ice_plates import parse_plates
+        from alpr_requests.data_parsers.pdx_ice_plates import parse_plates
 
         plates = parse_plates(file_path.read_text())
         return sorted(
@@ -90,7 +90,7 @@ _NATIONAL_KEY = "national"
 
 
 def load_manifest(data_dir: Path) -> dict:
-    """Read data/manifest.json and return its contents."""
+    """Read manifest.json from *data_dir* and return its contents."""
     manifest_path = data_dir / "manifest.json"
     if not manifest_path.exists():
         raise FileNotFoundError(f"Manifest not found: {manifest_path}")
@@ -127,6 +127,8 @@ def collect_plates_from_sources(
     manifest = load_manifest(data_dir)
     all_plates: set[str] = set()
 
+    manifest.pop("$schema", None)  # Ignore schema entry if present
+
     for group_key, group in manifest.items():
         national = _is_national(group_key)
 
@@ -142,9 +144,11 @@ def collect_plates_from_sources(
         directory = group.get("directory", group_key)
 
         for file_entry in group.get("files", []):
+            if file_entry.get("kind") != "plates":
+                continue
+
             source_name = file_entry["source"]
 
-            # --source filter
             if sources and source_name not in sources:
                 continue
 

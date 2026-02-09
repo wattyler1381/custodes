@@ -1,0 +1,136 @@
+{
+  "type": "object",
+  "properties": {
+    "national": {
+      "type": "object",
+      "properties": {
+        "directory": {
+          "type": "string"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "format": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": ["plates"]
+              },
+              "source": {
+                "type": "string"
+              },
+              "source_url": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              }
+            },
+            "if": {
+              "properties": {
+                "kind": { "kind": "plates" }
+              }
+            },
+            "then": {
+              "required": [
+                "date",
+                "format",
+                "kind",
+                "name",
+                "source",
+                "source_url"
+              ]
+            },
+            "else": {
+              "required": [
+                "date",
+                "format",
+                "kind"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "directory",
+        "files"
+      ]
+    }
+  },
+  "patternProperties": {
+    "^[a-z]{2}$": {
+      "type": "object",
+      "properties": {
+        "directory": {
+          "type": "string"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "format": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": ["plates", "departments"]
+              },
+              "source": {
+                "type": "string"
+              },
+              "source_url": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              }
+            },
+            "if": {
+              "properties": {
+                "kind": { "const": "plates" }
+              }
+            },
+            "then": {
+              "required": [
+                "date",
+                "format",
+                "kind",
+                "name",
+                "source",
+                "source_url"
+              ]
+            },
+            "else": {
+              "required": [
+                "name",
+                "format",
+                "kind"
+              ]
+            }
+          }
+        },
+        "anonymous_requests_allowed": {
+          "enum": ["true", "unspecified", "false"]
+        },
+        "successful_requests": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "directory",
+        "files",
+        "anonymous_requests_allowed"
+      ]
+    },
+    "additionalProperties": false
+  }
+}

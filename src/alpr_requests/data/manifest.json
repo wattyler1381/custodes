@@ -1,4 +1,5 @@
 {
+    "$schema": "./manifest.schema.json",
     "national" : {
         "directory" : "national",
         "files" : [
@@ -24,7 +25,8 @@
                 "date" : "2026-01-30"
             }
         ],
-        "anonymous_requests_allowed" : "unspecified"
+        "anonymous_requests_allowed" : "unspecified",
+        "successful_requests" : false
     },
     "wa" : {
         "directory" : "wa",
@@ -36,6 +38,7 @@
             }
             
         ],
-        "anonymous_requests_allowed" : "true"
+        "anonymous_requests_allowed" : "true",
+        "successful_requests" : true
     }
 }

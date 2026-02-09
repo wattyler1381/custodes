@@ -1,4 +1,4 @@
-from flock_pra.models import Pseudonym
+from alpr_requests.models import Pseudonym
 
 
 def _generate_pseudonyms() -> list[Pseudonym]:

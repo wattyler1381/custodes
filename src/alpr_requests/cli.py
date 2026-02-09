@@ -3,11 +3,11 @@
 Render PRA public record ALPR request letters from a Jinja2 template and YAML config.
 
 Usage:
-    flock-ice                                        # renders all departments (backwards compat)
-    flock-ice render --department "Bellingham"        # renders matching departments
-    flock-ice render --departments data/wa/departments.yaml
-    flock-ice populate --data-dir data --state NY     # auto-populate plates
-    flock-ice populate --data-dir data --state CA --dry-run
+    custodes                                        # renders all departments (backwards compat)
+    custodes render --department "Bellingham"        # renders matching departments
+    custodes render --departments departments.yaml
+    custodes populate --state NY                     # auto-populate plates
+    custodes populate --state CA --dry-run
 """
 
 import argparse
@@ -18,10 +18,12 @@ from pathlib import Path
 
 from pysimplevalidate import ValidationException, validateUSState
 
-from flock_pra.config import Config, Defaults
-from flock_pra.converters import new_converter
-from flock_pra.renderer import Renderer
-from flock_pra.models import Requester
+from alpr_requests.config import Config, Defaults
+from alpr_requests.converters import new_converter
+from alpr_requests.renderer import Renderer
+from alpr_requests.models import Requester
+
+_DEFAULTS = Defaults()
 
 
 def _add_render_args(parser: argparse.ArgumentParser) -> None:
@@ -36,8 +38,8 @@ def _add_render_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--outdir", default="requests", help="Output directory")
     parser.add_argument(
         "--data-dir",
-        default="data",
-        help="Directory containing manifest.json (default: data)",
+        default=str(_DEFAULTS.data_dir),
+        help="Directory containing manifest.json (default: bundled)",
     )
     parser.add_argument(
         "--department",
@@ -77,8 +79,8 @@ def _add_populate_args(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument(
         "--data-dir",
-        default="data",
-        help="Directory containing manifest.json (default: data)",
+        default=str(_DEFAULTS.data_dir),
+        help="Directory containing manifest.json (default: bundled)",
     )
     parser.add_argument(
         "--state",
@@ -120,7 +122,7 @@ def _interactive_config(anonymous: bool = False) -> Config:
     requester = None
     print("No config file found; please provide configuration details.\n")
     if anonymous:
-        from flock_pra.pseudonyms import random_identity
+        from alpr_requests.pseudonyms import random_identity
 
         print("Using anonymous mode, the following random pseudonym will be used:")
         requester = random_identity()
@@ -377,7 +379,7 @@ def _run_render(args: argparse.Namespace) -> None:
 
 def _run_populate(args: argparse.Namespace) -> None:
     """Execute the populate subcommand."""
-    from flock_pra.plate_populator import collect_plates_from_sources
+    from alpr_requests.plate_populator import collect_plates_from_sources
 
     data_dir = Path(args.data_dir)
     config_path = Path(args.config)
@@ -406,7 +408,7 @@ def _run_populate(args: argparse.Namespace) -> None:
     config.to_yaml(config_path)
 
     action = "Merged" if args.append else "Replaced"
-    print(f"{action} plates in {config_path}: {total} total, {added} newly added")
+    print(f"{action} plates in {config_path}: {total} total", f", {added} newly added" if args.append else "")
 
 
 def main():
@@ -448,7 +450,7 @@ def main():
         # Insert "render" as the subcommand so old-style invocations still work
         sys.argv.insert(1, "render")
     elif len(sys.argv) == 1:
-        # Bare "flock-ice" with no args — treat as render
+        # Bare "custodes" with no args — treat as render
         sys.argv.insert(1, "render")
 
     args = parser.parse_args()

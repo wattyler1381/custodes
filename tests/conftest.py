@@ -1,12 +1,12 @@
-"""Shared fixtures for flock-pra CLI tests."""
+"""Shared fixtures for custodes CLI tests."""
 
 import argparse
 from pathlib import Path
 
 import pytest
 
-from flock_pra.config import Config
-from flock_pra.models import Pseudonym, Requester
+from alpr_requests.config import Config
+from alpr_requests.models import Pseudonym, Requester
 
 
 @pytest.fixture()

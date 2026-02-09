@@ -1,4 +1,4 @@
-"""Tests for flock_pra.cli module."""
+"""Tests for alpr_requests.cli module."""
 
 import argparse
 import sys
@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 
-from flock_pra.cli import (
+from alpr_requests.cli import (
     _interactive_config,
     _load_or_init_config,
     _run_init,
@@ -15,7 +15,7 @@ from flock_pra.cli import (
     _run_render,
     main,
 )
-from flock_pra.config import Config
+from alpr_requests.config import Config
 
 
 # ── helpers ──────────────────────────────────────────────────────────────
@@ -58,7 +58,7 @@ class TestInteractiveConfigNormalMode:
                 "inputFloat": 20.0,
             }
         )
-        with patch("flock_pra.cli.pyip", pyip):
+        with patch("alpr_requests.cli.pyip", pyip):
             cfg = _interactive_config(anonymous=False)
 
         assert isinstance(cfg, Config)
@@ -94,7 +94,7 @@ class TestInteractiveConfigContactRetry:
                 "inputFloat": 20.0,
             }
         )
-        with patch("flock_pra.cli.pyip", pyip):
+        with patch("alpr_requests.cli.pyip", pyip):
             cfg = _interactive_config(anonymous=False)
 
         assert cfg.requester.phone == "555-1111"
@@ -111,8 +111,10 @@ class TestInteractiveConfigAnonymousNoOverride:
             }
         )
         with (
-            patch("flock_pra.cli.pyip", pyip),
-            patch("flock_pra.pseudonyms.random_identity", return_value=fake_pseudonym),
+            patch("alpr_requests.cli.pyip", pyip),
+            patch(
+                "alpr_requests.pseudonyms.random_identity", return_value=fake_pseudonym
+            ),
         ):
             cfg = _interactive_config(anonymous=True)
 
@@ -132,8 +134,10 @@ class TestInteractiveConfigAnonymousWithOverride:
             }
         )
         with (
-            patch("flock_pra.cli.pyip", pyip),
-            patch("flock_pra.pseudonyms.random_identity", return_value=fake_pseudonym),
+            patch("alpr_requests.cli.pyip", pyip),
+            patch(
+                "alpr_requests.pseudonyms.random_identity", return_value=fake_pseudonym
+            ),
         ):
             cfg = _interactive_config(anonymous=True)
 
@@ -152,8 +156,10 @@ class TestInteractiveConfigAnonymousPartialOverride:
             }
         )
         with (
-            patch("flock_pra.cli.pyip", pyip),
-            patch("flock_pra.pseudonyms.random_identity", return_value=fake_pseudonym),
+            patch("alpr_requests.cli.pyip", pyip),
+            patch(
+                "alpr_requests.pseudonyms.random_identity", return_value=fake_pseudonym
+            ),
         ):
             cfg = _interactive_config(anonymous=True)
 
@@ -175,7 +181,7 @@ class TestLoadOrInitCreatesConfig:
     def test_calls_interactive_and_writes_file(self, tmp_path, fake_config):
         path = tmp_path / "new_config.yaml"
         with patch(
-            "flock_pra.cli._interactive_config", return_value=fake_config
+            "alpr_requests.cli._interactive_config", return_value=fake_config
         ) as mock_ic:
             cfg = _load_or_init_config(path)
 
@@ -188,7 +194,7 @@ class TestLoadOrInitAnonymousForwarded:
     def test_anonymous_passed_through(self, tmp_path, fake_config):
         path = tmp_path / "anon_config.yaml"
         with patch(
-            "flock_pra.cli._interactive_config", return_value=fake_config
+            "alpr_requests.cli._interactive_config", return_value=fake_config
         ) as mock_ic:
             _load_or_init_config(path, anonymous=True)
 
@@ -198,7 +204,7 @@ class TestLoadOrInitAnonymousForwarded:
 class TestLoadOrInitPrintsSaveMessage:
     def test_prints_saved_message(self, tmp_path, fake_config, capsys):
         path = tmp_path / "saved_config.yaml"
-        with patch("flock_pra.cli._interactive_config", return_value=fake_config):
+        with patch("alpr_requests.cli._interactive_config", return_value=fake_config):
             _load_or_init_config(path)
 
         captured = capsys.readouterr()
@@ -210,7 +216,7 @@ class TestLoadOrInitPrintsSaveMessage:
 
 class TestRunInitNoExistingConfig:
     def test_delegates_to_load_or_init(self, init_args):
-        with patch("flock_pra.cli._load_or_init_config") as mock_load:
+        with patch("alpr_requests.cli._load_or_init_config") as mock_load:
             _run_init(init_args)
 
         mock_load.assert_called_once_with(
@@ -226,9 +232,9 @@ class TestRunInitOverwriteYes:
 
         pyip = _make_pyip_mock({"inputYesNo": "yes"})
         with (
-            patch("flock_pra.cli.pyip", pyip),
+            patch("alpr_requests.cli.pyip", pyip),
             patch(
-                "flock_pra.cli._interactive_config", return_value=fake_config
+                "alpr_requests.cli._interactive_config", return_value=fake_config
             ) as mock_ic,
         ):
             _run_init(args)
@@ -244,8 +250,8 @@ class TestRunInitOverwriteNo:
 
         pyip = _make_pyip_mock({"inputYesNo": "no"})
         with (
-            patch("flock_pra.cli.pyip", pyip),
-            patch("flock_pra.cli._interactive_config") as mock_ic,
+            patch("alpr_requests.cli.pyip", pyip),
+            patch("alpr_requests.cli._interactive_config") as mock_ic,
         ):
             _run_init(args)
 
@@ -259,7 +265,7 @@ class TestRunInitAnonymousForwarded:
         path = tmp_path / "inputs.yaml"
         args = argparse.Namespace(config=str(path), anonymous=True, debug=False)
 
-        with patch("flock_pra.cli._load_or_init_config") as mock_load:
+        with patch("alpr_requests.cli._load_or_init_config") as mock_load:
             _run_init(args)
 
         mock_load.assert_called_once_with(path, anonymous=True, debug=False)
@@ -272,12 +278,13 @@ class TestRunRenderLoadsExistingConfig:
     def test_calls_load_or_init(self, render_args, fake_config):
         with (
             patch(
-                "flock_pra.cli._load_or_init_config", return_value=fake_config
+                "alpr_requests.cli._load_or_init_config", return_value=fake_config
             ) as mock_load,
             patch(
-                "flock_pra.cli._resolve_template", return_value="templates/wa-pra.md.j2"
+                "alpr_requests.cli._resolve_template",
+                return_value="templates/wa-pra.md.j2",
             ),
-            patch("flock_pra.cli.Renderer") as MockRenderer,
+            patch("alpr_requests.cli.Renderer") as MockRenderer,
         ):
             MockRenderer.return_value.render_all = MagicMock()
             _run_render(render_args)
@@ -301,12 +308,13 @@ class TestRunRenderPromptsWhenNoConfig:
         )
         with (
             patch(
-                "flock_pra.cli._load_or_init_config", return_value=fake_config
+                "alpr_requests.cli._load_or_init_config", return_value=fake_config
             ) as mock_load,
             patch(
-                "flock_pra.cli._resolve_template", return_value="templates/wa-pra.md.j2"
+                "alpr_requests.cli._resolve_template",
+                return_value="templates/wa-pra.md.j2",
             ),
-            patch("flock_pra.cli.Renderer") as MockRenderer,
+            patch("alpr_requests.cli.Renderer") as MockRenderer,
         ):
             MockRenderer.return_value.render_all = MagicMock()
             _run_render(args)
@@ -329,11 +337,12 @@ class TestRunRenderSetsAnonymousFlag:
             no_deps=False,
         )
         with (
-            patch("flock_pra.cli._load_or_init_config", return_value=fake_config),
+            patch("alpr_requests.cli._load_or_init_config", return_value=fake_config),
             patch(
-                "flock_pra.cli._resolve_template", return_value="templates/wa-pra.md.j2"
+                "alpr_requests.cli._resolve_template",
+                return_value="templates/wa-pra.md.j2",
             ),
-            patch("flock_pra.cli.Renderer") as MockRenderer,
+            patch("alpr_requests.cli.Renderer") as MockRenderer,
         ):
             MockRenderer.return_value.render_all = MagicMock()
             _run_render(args)
@@ -360,11 +369,12 @@ class TestRunRenderLoadsExternalDepartments:
             no_deps=False,
         )
         with (
-            patch("flock_pra.cli._load_or_init_config", return_value=fake_config),
+            patch("alpr_requests.cli._load_or_init_config", return_value=fake_config),
             patch(
-                "flock_pra.cli._resolve_template", return_value="templates/wa-pra.md.j2"
+                "alpr_requests.cli._resolve_template",
+                return_value="templates/wa-pra.md.j2",
             ),
-            patch("flock_pra.cli.Renderer") as MockRenderer,
+            patch("alpr_requests.cli.Renderer") as MockRenderer,
         ):
             MockRenderer.return_value.render_all = MagicMock()
             _run_render(args)
@@ -379,7 +389,7 @@ class TestRunRenderLoadsExternalDepartments:
 class TestRunPopulateNoPlates:
     def test_early_return_when_no_plates(self, populate_args, capsys):
         with patch(
-            "flock_pra.plate_populator.collect_plates_from_sources", return_value=[]
+            "alpr_requests.plate_populator.collect_plates_from_sources", return_value=[]
         ):
             _run_populate(populate_args)
 
@@ -393,10 +403,10 @@ class TestRunPopulateDryRun:
         plates = ["ABC1234", "XYZ5678"]
         with (
             patch(
-                "flock_pra.plate_populator.collect_plates_from_sources",
+                "alpr_requests.plate_populator.collect_plates_from_sources",
                 return_value=plates,
             ),
-            patch("flock_pra.cli._load_or_init_config") as mock_load,
+            patch("alpr_requests.cli._load_or_init_config") as mock_load,
         ):
             _run_populate(populate_args)
 
@@ -411,10 +421,10 @@ class TestRunPopulateWritesPlates:
         plates = ["NEW1111", "NEW2222"]
         with (
             patch(
-                "flock_pra.plate_populator.collect_plates_from_sources",
+                "alpr_requests.plate_populator.collect_plates_from_sources",
                 return_value=plates,
             ),
-            patch("flock_pra.cli._load_or_init_config", return_value=fake_config),
+            patch("alpr_requests.cli._load_or_init_config", return_value=fake_config),
         ):
             _run_populate(populate_args)
 
@@ -431,10 +441,10 @@ class TestRunPopulateMergeMode:
         new_plates = ["NEW3333"]
         with (
             patch(
-                "flock_pra.plate_populator.collect_plates_from_sources",
+                "alpr_requests.plate_populator.collect_plates_from_sources",
                 return_value=new_plates,
             ),
-            patch("flock_pra.cli._load_or_init_config", return_value=fake_config),
+            patch("alpr_requests.cli._load_or_init_config", return_value=fake_config),
         ):
             _run_populate(populate_args)
 
@@ -460,11 +470,11 @@ class TestRunPopulatePromptsWhenNoConfig:
         plates = ["PLATE1"]
         with (
             patch(
-                "flock_pra.plate_populator.collect_plates_from_sources",
+                "alpr_requests.plate_populator.collect_plates_from_sources",
                 return_value=plates,
             ),
             patch(
-                "flock_pra.cli._load_or_init_config", return_value=fake_config
+                "alpr_requests.cli._load_or_init_config", return_value=fake_config
             ) as mock_load,
         ):
             _run_populate(args)
@@ -477,41 +487,39 @@ class TestRunPopulatePromptsWhenNoConfig:
 
 class TestMainDispatchesRender:
     def test_render_subcommand(self, monkeypatch):
-        monkeypatch.setattr(sys, "argv", ["flock-ice", "render", "--config", "x.yaml"])
-        with patch("flock_pra.cli._run_render") as mock_render:
+        monkeypatch.setattr(sys, "argv", ["custodes", "render", "--config", "x.yaml"])
+        with patch("alpr_requests.cli._run_render") as mock_render:
             main()
         mock_render.assert_called_once()
 
 
 class TestMainDispatchesPopulate:
     def test_populate_subcommand(self, monkeypatch):
-        monkeypatch.setattr(
-            sys, "argv", ["flock-ice", "populate", "--config", "x.yaml"]
-        )
-        with patch("flock_pra.cli._run_populate") as mock_populate:
+        monkeypatch.setattr(sys, "argv", ["custodes", "populate", "--config", "x.yaml"])
+        with patch("alpr_requests.cli._run_populate") as mock_populate:
             main()
         mock_populate.assert_called_once()
 
 
 class TestMainDispatchesInit:
     def test_init_subcommand(self, monkeypatch):
-        monkeypatch.setattr(sys, "argv", ["flock-ice", "init"])
-        with patch("flock_pra.cli._run_init") as mock_init:
+        monkeypatch.setattr(sys, "argv", ["custodes", "init"])
+        with patch("alpr_requests.cli._run_init") as mock_init:
             main()
         mock_init.assert_called_once()
 
 
 class TestMainBareDefaultsToRender:
     def test_bare_invocation_defaults_to_render(self, monkeypatch):
-        monkeypatch.setattr(sys, "argv", ["flock-ice"])
-        with patch("flock_pra.cli._run_render") as mock_render:
+        monkeypatch.setattr(sys, "argv", ["custodes"])
+        with patch("alpr_requests.cli._run_render") as mock_render:
             main()
         mock_render.assert_called_once()
 
 
 class TestMainOldFlagsDefaultToRender:
     def test_old_flags_insert_render(self, monkeypatch):
-        monkeypatch.setattr(sys, "argv", ["flock-ice", "--config", "x.yaml"])
-        with patch("flock_pra.cli._run_render") as mock_render:
+        monkeypatch.setattr(sys, "argv", ["custodes", "--config", "x.yaml"])
+        with patch("alpr_requests.cli._run_render") as mock_render:
             main()
         mock_render.assert_called_once()

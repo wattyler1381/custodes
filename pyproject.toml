@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "setuptools-scm>=8.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "flock-ice"
-version = "0.1.0"
-description = "WA PRA ALPR request letter generator and ALPR data parsers"
+name = "custodes"
+dynamic = ["version"]
+description = "A tool to generate templated public records requests for ALPR data with a specific focus on government and ICE vehicles."
 requires-python = ">=3.11"
 dependencies = [
     "pyyaml",
@@ -13,12 +13,18 @@ dependencies = [
     "pyinputplus",
     "pysimplevalidate",
     "defusedxml",
+    "requests",
+    "usaddress",
+    "bs4",
 ]
 
 [project.optional-dependencies]
 pdf = [
     "markdown-pdf",
     "md2pdf",
+]
+build = [
+  "uv",
 ]
 
 [dependency-groups]
@@ -38,9 +44,43 @@ tools = [
 ]
 
 [project.scripts]
-flock-ice = "flock_pra.cli:main"
-flock-ice-stopice = "flock_pra.data_parsers.stopice:main"
-flock-ice-pdx-ice = "flock_pra.data_parsers.pdx_ice_plates:main"
+custodes = "alpr_requests.cli:main"
+custodes-stopice = "alpr_requests.data_parsers.stopice:main"
+custodes-pdx-ice = "alpr_requests.data_parsers.pdx_ice_plates:main"
+
+[tool.setuptools_scm]
+version_scheme = "guess-next-dev"
+local_scheme = "dirty-tag"
+
+[tool.semantic_release]
+version_toml = []
+version_variables = []
+tag_format = "v{version}"
+commit_message = "chore(release): v{version}"
+major_on_zero = false
+build_command = """
+    python -m pip install -e '.[build]'
+    uv lock --upgrade-package "$PACKAGE_NAME"
+    git add uv.lock
+    uv build
+"""
+
+[tool.semantic_release.branches.main]
+match = "main"
+
+[tool.semantic_release.commit_parser_options]
+allowed_tags = [
+  "feat",
+  "fix",
+  "docs",
+  "test",
+  "chore",
+  ]
+minor_tags = ["feat"]
+patch_tags = ["fix"]
+
+[tool.setuptools.package-data]
+alpr_requests = ["data/**/*", "templates/**/*"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
