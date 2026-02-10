@@ -1,4 +1,4 @@
-name: Update README table
+name: Update state coverage table
 
 on:
   push:
@@ -11,7 +11,7 @@ jobs:
   update-table:
     runs-on: ubuntu-latest
     if: >-
-      !startsWith(github.event.head_commit.message, 'docs(readme):') &&
+      !startsWith(github.event.head_commit.message, 'docs(contrib):') &&
       !startsWith(github.event.head_commit.message, 'chore(release):')
 
     steps:
@@ -26,14 +26,14 @@ jobs:
       - name: Install dependencies
         run: pip install pyyaml
 
-      - name: Update README table
-        run: python tools/update_readme_table.py
+      - name: Update CONTRIBUTING table
+        run: python tools/update_contrib_table.py
 
       - name: Commit if changed
         run: |
-          git diff --quiet README.md && exit 0
+          git diff --quiet docs/CONTRIBUTING.md && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add README.md
-          git commit -m "docs(readme): update state coverage table"
+          git add docs/CONTRIBUTING.md
+          git commit -m "docs(contrib): update state coverage table"
           git push
