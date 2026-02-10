@@ -3,7 +3,10 @@
 # Custodes
 > *Quis custodiet ipsos custodes?*
 
-(*Current per-stage coverage details in [CONTRIBUTING.md](docs/CONTRIBUTING.md*)
+*kʊsˈtoː.deːs* - *COOS-toh-dase*  
+**Latin:** Guards, protectors, watchmen.
+
+(*Current per-stage coverage details in [CONTRIBUTING.md](docs/CONTRIBUTING.md)*)
 
 **Custodes** is a project which helps to watch the watchmen. It allows users to generate public records requests for data collected by automated license plate readers, or about contracts with ALPR providers, such as Flock Safety. The requests are built from templates, and automatically generated markdown and, optionally, PDF formats, based on provided lists of law enforcement agencies who are known to have contracts with ALPR providers.
 
