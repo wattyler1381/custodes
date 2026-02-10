@@ -119,19 +119,19 @@ When `--state` is given, state-local data is parsed in full, and national data i
 custodes populate --state WA --dry-run
 
 # Write plates into inputs.yaml (replaces existing plates)
-custodes populate --state WA
+custodes populate --state OR
 
 # State-local data only, skip national sources
-custodes populate --state OR --exclude-national-data
+custodes populate --state ID --exclude-national-data
 
 # Keep existing plates and add new ones
-custodes populate --state WA --append
+custodes populate --state GA --append
 
 # Only pull from a specific source
-custodes populate --state WA --source stopice
+custodes populate --state AZ --source stopice
 
 # Use a custom data directory instead of bundled data
-custodes populate --data-dir /path/to/data --state WA
+custodes populate --data-dir /path/to/data --state LA
 ```
 
 #### populate flags
