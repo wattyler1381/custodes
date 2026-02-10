@@ -10,10 +10,10 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    # Skip commits made by semantic-release or the readme updater to avoid infinite loops
+    # Skip commits made by semantic-release or the state coverage updater to avoid infinite loops
     if: >-
       !startsWith(github.event.head_commit.message, 'chore(release):') &&
-      !startsWith(github.event.head_commit.message, 'docs(readme):')
+      !startsWith(github.event.head_commit.message, 'docs(contrib):')
 
     steps:
       - uses: actions/checkout@v4
