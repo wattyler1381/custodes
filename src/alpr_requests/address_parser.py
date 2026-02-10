@@ -1,24 +1,7 @@
-"""Multi-strategy address parser for extracting US state from free-form text.
-
-Strategies are tried in order of confidence:
-
-1. **Zip code lookup** -- extract a 5-digit zip via regex, map the 3-digit
-   prefix to a state.  Highest confidence when the zip is valid.
-2. **usaddress CRF parsing** -- probabilistic ML parser trained on US address
-   data.  Extracts tagged components including ``StateName``.
-3. **Pattern fallback** -- simple regex for ", CA" / ", California" style
-   suffixes.  No city lists required.
-"""
-
-from __future__ import annotations
-
 import re
 
 import usaddress
 
-# ---------------------------------------------------------------------------
-# State name <-> abbreviation mappings
-# ---------------------------------------------------------------------------
 
 STATE_ABBR_TO_NAME: dict[str, str] = {
     "AL": "Alabama",
@@ -74,7 +57,7 @@ STATE_ABBR_TO_NAME: dict[str, str] = {
     "WY": "Wyoming",
 }
 
-# Reverse map: lowercase full name -> abbreviation
+
 _NAME_TO_ABBR: dict[str, str] = {
     name.lower(): abbr for abbr, name in STATE_ABBR_TO_NAME.items()
 }
@@ -82,11 +65,7 @@ _NAME_TO_ABBR: dict[str, str] = {
 # Also accept abbreviations themselves (case-insensitive)
 _ALL_CODES: set[str] = set(STATE_ABBR_TO_NAME)
 
-# ---------------------------------------------------------------------------
-# Strategy 1 -- Zip code to state via 3-digit prefix ranges
-# ---------------------------------------------------------------------------
-
-# Ranges are inclusive on both ends.  Source: USPS Publication 65.
+# Ranges are inclusive. Prefixes are zero-padded to 3 digits, e.g 60 -> 060, 5 -> 005.
 _STATE_ZIP_RANGES: dict[str, list[tuple[int, int]]] = {
     "AL": [(350, 369)],
     "AK": [(995, 999)],
@@ -175,11 +154,6 @@ def _state_from_zip(text: str) -> str | None:
         return state
     return None
 
-
-# ---------------------------------------------------------------------------
-# Strategy 2 -- usaddress CRF parser
-# ---------------------------------------------------------------------------
-
 # "Washington" is ambiguous (state vs. D.C. vs. street name).  We accept it
 # as WA only when the context clearly isn't D.C.
 _DC_HINTS = re.compile(r"\bD\.?C\.?\b", re.IGNORECASE)
@@ -224,14 +198,9 @@ def _state_from_usaddress(text: str) -> str | None:
             return code
     return None
 
-
-# ---------------------------------------------------------------------------
-# Strategy 3 -- simple pattern fallback
-# ---------------------------------------------------------------------------
-
-# Build a regex that matches state abbreviations or full names preceded by a
-# comma or at end-of-string.  This catches patterns the CRF parser misses on
-# very short or garbled input.
+# Build regex patterns for state names and abbreviations. Use reverse=True to
+# match longer names first (e.g. "Washington" before "Wa") to avoid premature
+# matches.
 _ABBR_PATTERN = "|".join(
     re.escape(a) for a in sorted(_ALL_CODES, key=len, reverse=True)
 )
@@ -239,13 +208,14 @@ _NAME_PATTERN = "|".join(
     re.escape(n) for n in sorted(STATE_ABBR_TO_NAME.values(), key=len, reverse=True)
 )
 
-# Match ", WA", ", Washington", or "Washington" at end of string.
-# Negative lookahead prevents matching street suffixes after abbreviations
+# Negative lookahead prevents matching street suffixes after state abbreviations
 # (e.g. "WA Blvd" should not match).
 _STREET_SUFFIXES = (
     r"(?!\s*(?:Ave|Blvd|St|Street|Boulevard|Avenue|Road|Rd|Dr|Drive|Way"
     r"|Place|Pl|Circle|Cir|Lane|Ln|Court|Ct|Pike|Hwy|Highway))"
 )
+# Match state abbreviations or full names preceded by comma, whitespace, or
+# start-of-string, with an optional trailing zip code at end of string.
 _FALLBACK_RE = re.compile(
     rf"(?:,\s*|^|\s)(?:(?P<abbr>{_ABBR_PATTERN}){_STREET_SUFFIXES}\s*(?:\d{{5}})?$"
     rf"|(?P<name>{_NAME_PATTERN})\s*(?:\d{{5}})?$)",
@@ -262,7 +232,8 @@ def _state_from_pattern(text: str) -> str | None:
     if abbr:
         code = abbr.upper()
         if code in _ALL_CODES:
-            # Same D.C. disambiguation
+            # Disambiguate "Washington" -- if D.C. markers are present,
+            # treat it as DC rather than WA.
             if code == "WA" and _DC_HINTS.search(text):
                 return "DC"
             return code
@@ -270,11 +241,6 @@ def _state_from_pattern(text: str) -> str | None:
     if name:
         return _NAME_TO_ABBR.get(name.lower())
     return None
-
-
-# ---------------------------------------------------------------------------
-# Public API
-# ---------------------------------------------------------------------------
 
 
 def extract_state(text: str) -> str | None:

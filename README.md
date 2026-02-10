@@ -1,21 +1,13 @@
-![Logo of the project](https://raw.githubusercontent.com/jehna/readme-best-practices/master/sample-logo.png)
+![Logo of the project](custodes.png)
 
-# Name of the project
+# Custodes
 > *Quis custodiet ipsos custodes?*
 
-**Custodes** is a project which helps to watch the watchmen. It allows users to
-generate public records requests for data collected by automated license plate
-readers, or about contracts with ALPR providers, such as Flock Safety. The requests
-are built from templates, and automatically generated markdown and, optionally, PDF
-formats, based on provided lists of law enforcement agencies who are known to have
-contracts with ALPR providers.
+**Custodes** is a project which helps to watch the watchmen. It allows users to generate public records requests for data collected by automated license plate readers, or about contracts with ALPR providers, such as Flock Safety. The requests are built from templates, and automatically generated markdown and, optionally, PDF formats, based on provided lists of law enforcement agencies who are known to have contracts with ALPR providers.
 
-Additional functionality is provided to request data on license plates known to be
-associated with vehicles operated by Immigration and Customs Enforcement (ICE), and
-there is flexible support for adding new sources of ICE license plate data.
+Additional functionality is provided to request data on license plates known to be associated with vehicles operated by Immigration and Customs Enforcement (ICE), and there is flexible support for adding new sources of ICE license plate data.
 
-This project is intended to increase public awareness and government transparency,
-and not to be used as a tool of fear.
+This project is intended to increase public awareness and government transparency, and not to be used as a tool of fear.
 
 **Secret police and confidental surveillance are not acceptable to a free society.**
 
@@ -193,25 +185,17 @@ See [deveopment docs](docs/DEVELOPMENT.md).
 
 ## Contributing
 
-When you publish something open source, one of the greatest motivations is that
-anyone can just jump in and start contributing to your project.
+When you publish something open source, one of the greatest motivations is that anyone can just jump in and start contributing to your project.
 
-These paragraphs are meant to welcome those kind souls to feel that they are
-needed. You should state something like:
+These paragraphs are meant to welcome those kind souls to feel that they are needed. You should state something like:
 
-"If you'd like to contribute, please fork the repository and use a feature
-branch. Pull requests are warmly welcome."
+"If you'd like to contribute, please fork the repository and use a feature branch. Pull requests are warmly welcome."
 
-If there's anything else the developer needs to know (e.g. the code style
-guide), you should link it here. If there's a lot of things to take into
-consideration, it is common to separate this section to its own file called
-`CONTRIBUTING.md` (or similar). If so, you should say that it exists here.
+If there's anything else the developer needs to know (e.g. the code style guide), you should link it here. If there's a lot of things to take into consideration, it is common to separate this section to its own file called `CONTRIBUTING.md` (or similar). If so, you should say that it exists here.
 
 ## Links
 
-Even though this information can be found inside the project on machine-readable
-format like in a .json file, it's good to include a summary of most useful
-links to humans using your project. You can include links like:
+Even though this information can be found inside the project on machine-readable format like in a .json file, it's good to include a summary of most useful links to humans using your project. You can include links like:
 
 - Project homepage: https://your.github.com/awesome-project/
 - Repository: https://github.com/your/awesome-project/

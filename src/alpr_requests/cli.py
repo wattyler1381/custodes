@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""
-Render PRA public record ALPR request letters from a Jinja2 template and YAML config.
-
-Usage:
-    custodes                                        # renders all departments (backwards compat)
-    custodes render --department "Bellingham"        # renders matching departments
-    custodes render --departments departments.yaml
-    custodes populate --state NY                     # auto-populate plates
-    custodes populate --state CA --dry-run
-"""
 
 import argparse
 import pyinputplus as pyip
@@ -231,16 +221,9 @@ def _load_or_init_config(
 
 
 def _resolve_template(state: str, defaults: Defaults) -> str:
-    """Infer a template path from the requester's state.
-
-    Tries to normalize *state* to a US two-letter abbreviation via
-    ``pysimplevalidate.validateUSState``.  If that fails (e.g. "Sealand"),
-    the raw value is used as-is for the filename lookup.
-
-    When no exact template is found, any templates whose filename starts with
-    the same first letter are offered as interactive choices.  If there are no
-    first-letter matches either, a descriptive error is raised.
-    """
+    """Infer a template path from the requester's state. Normalizes the state
+    name if posisble. If no match is found, offers interactive choices with
+    the same first ltter as the input."""
     try:
         normalized = validateUSState(state, excMsg=state)
     except ValidationException as e:
@@ -420,29 +403,30 @@ def main():
     )
     subparsers = parser.add_subparsers(dest="command")
 
-    # --- render subcommand ---
+    # render
     render_parser = subparsers.add_parser(
         "render",
         help="Render PRA request letters",
     )
     _add_render_args(render_parser)
 
-    # --- populate subcommand ---
+    # populate
     populate_parser = subparsers.add_parser(
         "populate",
         help="Auto-populate plates from data sources into inputs.yaml",
     )
     _add_populate_args(populate_parser)
 
-    # --- init subcommand ---
+    # init
     init_parser = subparsers.add_parser(
         "init",
         help="Interactively create a config file",
     )
     _add_init_args(init_parser)
 
-    # If no subcommand is given, default to render for backwards compatibility.
-    # We detect this by checking if the first arg looks like an old-style flag.
+    # If no subcommand is given, default to render for usability. We detect
+    # this by checking if the first arg looks like a flag, not a command (or
+    # help request).
     if len(sys.argv) > 1 and sys.argv[1] not in (
         "render",
         "populate",
@@ -450,7 +434,7 @@ def main():
         "-h",
         "--help",
     ):
-        # Insert "render" as the subcommand so old-style invocations still work
+        # Insert "render" as the subcommand, so args are still parsed correctly
         sys.argv.insert(1, "render")
     elif len(sys.argv) == 1:
         # Bare "custodes" with no args — treat as render

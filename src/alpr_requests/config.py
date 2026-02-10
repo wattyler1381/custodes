@@ -53,10 +53,6 @@ class Config:
         if not self.end_date:
             self.end_date = date.today().strftime("%B %d, %Y")
 
-    # ------------------------------------------------------------------
-    # Serialization
-    # ------------------------------------------------------------------
-
     @classmethod
     def from_yaml(cls, path: Path, debug: bool = False) -> Config:
         """Load a Config from a YAML file."""
@@ -95,13 +91,13 @@ class Config:
         lines.append(f'  email: "{r.email}"')
         lines.append("")
 
-        # scalar fields
+        # dates and fees
         lines.append(f'start_date: "{self.start_date}"')
         lines.append(f'end_date: "{self.end_date}"')
         lines.append(f'fee_threshold: "{self.fee_threshold}"')
         lines.append("")
 
-        # plates in flow style
+        # license plates
         if self.plates:
             plate_entries = [f'  "{p}",' for p in self.plates]
             lines.append("plates: [")
@@ -120,6 +116,7 @@ class Config:
                     if key in dept:
                         lines.append(f'    {key}: "{dept[key]}"')
         else:
+            # handle the case where we maintain a separate departments.yaml file, not in the manifest
             lines.append("# departments: []")
             lines.append(
                 "# Departments are maintained in a separate file. Use --departments to specify:"
@@ -128,10 +125,6 @@ class Config:
 
         lines.append("")
         path.write_text("\n".join(lines))
-
-    # ------------------------------------------------------------------
-    # Departments
-    # ------------------------------------------------------------------
 
     def load_departments(self, path: Path = None) -> None:
         """Override departments from an external YAML file."""
@@ -144,10 +137,6 @@ class Config:
                 f"Expected a YAML list in '{path}', got {type(departments).__name__}"
             )
         self.departments = departments
-
-    # ------------------------------------------------------------------
-    # Plates
-    # ------------------------------------------------------------------
 
     def set_plates(self, plates: list[str], merge: bool = False) -> tuple[int, int]:
         """Replace or merge plates. Returns (total, added)."""

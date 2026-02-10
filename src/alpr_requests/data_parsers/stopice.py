@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Filter license plate records by address regex."""
+"""Parse and filter StopICE license plate records."""
 
 import argparse
 import re

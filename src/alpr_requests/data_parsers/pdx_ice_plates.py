@@ -40,7 +40,7 @@ def main():
         "--input",
         type=Path,
         required=True,
-        help="Input JSON file path (default: stdin)",
+        help="Input JSON file path",
     )
     parser.add_argument(
         "--format",

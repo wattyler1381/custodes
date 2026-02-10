@@ -38,11 +38,13 @@ class Renderer:
 
     @property
     def current_date(self) -> str:
+        """Returns the current date in "Month Day, Year" format, e.g. "January 1, 2024". Caches the value on first access."""
         if not self._current_date:
             self._current_date = date.today().strftime("%B %d, %Y")
         return self._current_date
 
     def _load_template(self) -> None:
+        """Loads Jinja2 template from self.template_path and stores it in self.template."""
         template_dir = str(Path(self.template_path).parent) or "."
         template_file = Path(self.template_path).name
         env = Environment(
@@ -54,6 +56,7 @@ class Renderer:
     def convert_to_pdf(
         self, content: str, base_path: Path, title: str = "Public Records Request"
     ) -> None:
+        """Converts markdown contents to PDF, using the converter specified by the CLI."""
         self.converter.convert(
             base_path.with_suffix(".pdf"),
             content,
@@ -61,6 +64,7 @@ class Renderer:
         )
 
     def render_one(self, department: Department = None) -> str:
+        """Renders a single template and returns the contents as a string."""
         try:
             context = {
                 "requester": self.config.requester,
@@ -80,6 +84,10 @@ class Renderer:
             ) from e
 
     def render_all(self, department_filter: str = "") -> None:
+        """Loops through all departments from departments.yaml, rendering requests for each.
+        Converts to PDF when requested via CLI. Prints a summary of rendered requests, and
+        optionally prints per-request data when run in debug mode. Skips departments which
+        fail validation, and prints a summary of these for the user."""
         try:
             manifest_contents = {}
             manifest = Path(f"{self.data_dir}/manifest.json")
@@ -149,7 +157,7 @@ class Renderer:
                 f"\nSkipped {skipped} invalid department {'entries' if skipped > 1 else 'entry'}."
             )
 
-        # Print count; if global _DEBUG is true, print all rendered paths
+        # Print count; if debug is enabled, print all rendered paths
         if self.config.debug:
             print("\nRendered requests:\n")
             for name, path, method in rendered:
@@ -179,3 +187,10 @@ class Renderer:
                     )
         except:  # noqa E722
             pass
+
+        if self.config.requester.state.upper() != self.state.upper():
+            print(
+                f"\nWARNING: Requester state ({self.config.requester.state.upper()}) does not match template state ({self.state.upper()}). "
+                "Many states require that requests be made by residents of the state; you may wish to find a journalist or "
+                f"other trusted third party in {self.state.upper()} to submit the request on your behalf."
+                )

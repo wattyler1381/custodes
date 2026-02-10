@@ -3,11 +3,6 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 
 
-# ---------------------------------------------------------------------------
-# DataSource base class
-# ---------------------------------------------------------------------------
-
-
 class DataSource(ABC):
     """Base class for plate data source parsers.
 
@@ -26,10 +21,6 @@ class DataSource(ABC):
         """Return plates from *file_path* that match *state*."""
 
 
-# ---------------------------------------------------------------------------
-# Registry
-# ---------------------------------------------------------------------------
-
 SOURCE_REGISTRY: dict[str, DataSource] = {}
 
 
@@ -38,11 +29,6 @@ def register_source(cls: type[DataSource]) -> type[DataSource]:
     instance = cls()
     SOURCE_REGISTRY[instance.source_name] = instance
     return cls
-
-
-# ---------------------------------------------------------------------------
-# Concrete sources
-# ---------------------------------------------------------------------------
 
 
 @register_source
@@ -82,10 +68,6 @@ class PdxIcePlatesSource(DataSource):
         )
 
 
-# ---------------------------------------------------------------------------
-# Manifest helpers
-# ---------------------------------------------------------------------------
-
 _NATIONAL_KEY = "national"
 
 
@@ -100,11 +82,6 @@ def load_manifest(data_dir: Path) -> dict:
 
 def _is_national(group_key: str) -> bool:
     return group_key == _NATIONAL_KEY
-
-
-# ---------------------------------------------------------------------------
-# Collection
-# ---------------------------------------------------------------------------
 
 
 def collect_plates_from_sources(
