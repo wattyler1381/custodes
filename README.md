@@ -167,7 +167,7 @@ If you do not have `pip` installed, you can reference installation instructions 
 Once you have `uv` installed, you can simply install straight from github:
 
 ```
-uv tool install git+<https://github.com/<user>/>custodes
+uv tool install git+https://github.com/wattyler1381/custodes
 ```
 
 ## Data sources
